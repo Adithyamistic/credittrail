@@ -1,0 +1,16 @@
+{
+  "name": "credittrail",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CreditTrail — Know what to fix first. Know whether it got fixed.",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "test": "npm --prefix server test && npm --prefix client test",
+    "test:server": "npm --prefix server test",
+    "test:client": "npm --prefix client test"
+  }
+}
