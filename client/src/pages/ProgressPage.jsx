@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, GitCompareArrows, ShieldAlert } from 'lucide-react';
+import { GitCompareArrows } from 'lucide-react';
 import { api } from '../services/api.js';
 import { Alert, Badge, EmptyState, LoadingState } from '../components/UIPrimitives.jsx';
 import { formatDate, formatINRFromPaise, statusMeta } from '../utils/format.js';
@@ -27,7 +27,7 @@ export function ProgressPage() {
         setPrevId((curr) => curr || String(list[1].id));
       }
     } catch (err) {
-      setError(err.message || 'Could not load snapshots.');
+      setError(err.message || 'Could not load snapshots');
     } finally {
       setLoading(false);
     }
@@ -50,22 +50,22 @@ export function ProgressPage() {
       const verRes = await api.listVerifications();
       setVerifications(verRes.data.verifications || []);
     } catch (err) {
-      setError(err.message || 'Comparison failed.');
+      setError(err.message || 'Comparison failed');
     } finally {
       setComparing(false);
     }
   };
 
-  if (loading) return <LoadingState label="Loading snapshots and verifications..." />;
+  if (loading) return <LoadingState label="Loading snapshots and verifications" />;
 
   return (
     <div className="stack-lg">
       <div className="page-header">
         <div>
-          <h1>Progress & Report Verification</h1>
+          <h1>Progress & verification</h1>
           <p className="page-subtitle">
             Compare an earlier snapshot with a newer snapshot to verify which issues actually
-            changed — never rely on self-reported checkboxes alone.
+            changed — never rely on self-reported checkboxes alone
           </p>
         </div>
       </div>
@@ -75,11 +75,11 @@ export function ProgressPage() {
       {snapshots.length < 2 ? (
         <EmptyState
           icon={GitCompareArrows}
-          title="Need at least two snapshots to compare"
-          description="Add a newer credit report snapshot on the Report Review page (or load Priya's fictional demo, which includes two snapshots) to unlock side-by-side verification."
+          title="Need at least two snapshots"
+          description="Add a newer credit report snapshot on the Report review page (or load Priya's fictional demo, which includes two snapshots) to run side-by-side verification."
           action={
             <Link to="/reports" className="btn btn-primary btn-sm">
-              Go to Report Review
+              Open report review
             </Link>
           }
         />
@@ -97,8 +97,8 @@ export function ProgressPage() {
               >
                 {snapshots.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.bureau} · {formatDate(s.report_date)} (Score: {s.score ?? 'N/A'})
-                    {s.data_source === 'demo' ? ' [Demo]' : ''}
+                    {s.bureau} · {formatDate(s.report_date)} (score {s.score ?? 'N/A'})
+                    {s.data_source === 'demo' ? ' [demo]' : ''}
                   </option>
                 ))}
               </select>
@@ -113,8 +113,8 @@ export function ProgressPage() {
               >
                 {snapshots.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.bureau} · {formatDate(s.report_date)} (Score: {s.score ?? 'N/A'})
-                    {s.data_source === 'demo' ? ' [Demo]' : ''}
+                    {s.bureau} · {formatDate(s.report_date)} (score {s.score ?? 'N/A'})
+                    {s.data_source === 'demo' ? ' [demo]' : ''}
                   </option>
                 ))}
               </select>
@@ -122,8 +122,8 @@ export function ProgressPage() {
           </div>
           <div>
             <button type="submit" className="btn btn-primary" disabled={comparing}>
-              <GitCompareArrows size={16} />
-              {comparing ? 'Comparing & updating cases...' : 'Run comparison & verify cases'}
+              <GitCompareArrows size={16} strokeWidth={1.5} />
+              {comparing ? 'Comparing' : 'Compare snapshots'}
             </button>
           </div>
         </form>
@@ -144,7 +144,7 @@ export function ProgressPage() {
                 <thead>
                   <tr>
                     <th>Account</th>
-                    <th>Balance Change</th>
+                    <th>Balance change</th>
                     <th>Utilization</th>
                     <th>Status</th>
                     <th>Summary</th>
@@ -154,17 +154,17 @@ export function ProgressPage() {
                   {comparison.accountDiffs.map((diff, idx) => (
                     <tr key={idx}>
                       <td>
-                        <div style={{ fontWeight: 600 }}>{diff.lenderName}</div>
+                        <div style={{ fontWeight: 500 }}>{diff.lenderName}</div>
                         {diff.externalReference && (
-                          <div className="field-hint">{diff.externalReference}</div>
+                          <div className="meta-text">{diff.externalReference}</div>
                         )}
                         {diff.ambiguous && <Badge tone="warning">Cautious match</Badge>}
                       </td>
-                      <td className="tabular-nums">
+                      <td className="mono">
                         {formatINRFromPaise(diff.previousBalancePaise)} →{' '}
                         {formatINRFromPaise(diff.newerBalancePaise)}
                       </td>
-                      <td className="tabular-nums">
+                      <td className="mono">
                         {diff.previousUtilization !== null || diff.newerUtilization !== null
                           ? `${diff.previousUtilization ?? '—'}% → ${diff.newerUtilization ?? '—'}%`
                           : '—'}
@@ -172,7 +172,9 @@ export function ProgressPage() {
                       <td>
                         {diff.previousStatus || '—'} → <strong>{diff.newerStatus || '—'}</strong>
                       </td>
-                      <td>{diff.summary}</td>
+                      <td style={{ whiteSpace: 'normal', wordBreak: 'break-word' }}>
+                        {diff.summary}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -185,6 +187,12 @@ export function ProgressPage() {
             <div className="stack">
               {comparison.caseEvaluations.map((ev) => {
                 const st = statusMeta(ev.verificationStatus);
+                const nodeClass =
+                  ev.verificationStatus === 'confirmed'
+                    ? 'trail-node-solid'
+                    : ev.verificationStatus === 'unresolved'
+                      ? 'trail-node-danger'
+                      : 'trail-node-hollow';
                 return (
                   <div
                     key={ev.caseId}
@@ -192,20 +200,16 @@ export function ProgressPage() {
                     style={{ background: 'var(--bg-canvas)' }}
                   >
                     <div className="row-between">
-                      <strong>{ev.title}</strong>
-                      <Badge tone={st.tone}>
-                        {ev.verificationStatus === 'confirmed' ? (
-                          <CheckCircle2 size={12} />
-                        ) : (
-                          <ShieldAlert size={12} />
-                        )}
-                        {st.label}
-                      </Badge>
+                      <span className="row" style={{ gap: 8 }}>
+                        <span className={`trail-node ${nodeClass}`} />
+                        <span style={{ fontWeight: 500 }}>{ev.title}</span>
+                      </span>
+                      <Badge tone={st.tone}>{st.label}</Badge>
                     </div>
                     <p>{ev.evidenceSummary}</p>
                     <div>
                       <Link to={`/cases/${ev.caseId}`} className="btn btn-secondary btn-sm">
-                        Open case
+                        View case
                       </Link>
                     </div>
                   </div>
@@ -217,7 +221,10 @@ export function ProgressPage() {
       )}
 
       <div className="card stack">
-        <h2>Saved verification log ({verifications.length})</h2>
+        <div className="row-between">
+          <h2>Saved verification log</h2>
+          <span className="meta-text">{verifications.length} entries</span>
+        </div>
         {verifications.length === 0 ? (
           <p>No verification comparisons saved yet.</p>
         ) : (
@@ -227,8 +234,8 @@ export function ProgressPage() {
                 <tr>
                   <th style={{ width: '24%' }}>Case</th>
                   <th style={{ width: '16%' }}>Outcome</th>
-                  <th style={{ width: '18%' }}>Reports Compared</th>
-                  <th>Evidence Summary</th>
+                  <th style={{ width: '20%' }}>Reports compared</th>
+                  <th>Evidence summary</th>
                 </tr>
               </thead>
               <tbody>
@@ -236,15 +243,16 @@ export function ProgressPage() {
                   const st = statusMeta(v.verification_status);
                   return (
                     <tr key={v.id}>
-                      <td style={{ fontWeight: 600 }}>
+                      <td style={{ fontWeight: 500 }}>
                         <Link to={`/cases/${v.case_id}`}>{v.case_title}</Link>
                       </td>
                       <td>
                         <Badge tone={st.tone}>{st.label}</Badge>
                       </td>
-                      <td className="field-hint">
+                      <td className="meta-text">
                         {v.previous_report_date ? formatDate(v.previous_report_date) : '—'} →{' '}
-                        {formatDate(v.newer_report_date)} ({v.newer_bureau})
+                        {formatDate(v.newer_report_date)}
+                        <div>{v.newer_bureau}</div>
                       </td>
                       <td style={{ whiteSpace: 'normal', wordBreak: 'break-word' }}>
                         {v.evidence_summary}

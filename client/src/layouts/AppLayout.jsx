@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Calculator,
+  FileSpreadsheet,
   FileText,
   GitCompareArrows,
   LayoutDashboard,
@@ -10,7 +11,6 @@ import {
   Menu,
   Scale,
   Settings,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo.jsx';
@@ -18,23 +18,23 @@ import { useAuth } from '../context/AuthContext.jsx';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/reports', label: 'Report Review', icon: FileText },
-  { to: '/plan', label: 'Improvement Plan', icon: ListChecks },
-  { to: '/progress', label: 'Progress & Verify', icon: GitCompareArrows },
+  { to: '/reports', label: 'Report review', icon: FileText },
+  { to: '/plan', label: 'Improvement plan', icon: ListChecks },
+  { to: '/progress', label: 'Progress & verify', icon: GitCompareArrows },
   { to: '/disputes', label: 'Disputes', icon: Scale },
-  { to: '/planner', label: 'Utilization Planner', icon: Calculator },
+  { to: '/planner', label: 'Utilization planner', icon: Calculator },
 ];
 
 const TITLES = {
-  '/dashboard': 'Credit Profile Overview',
-  '/reports/': 'Snapshot Details',
-  '/reports': 'Credit Report Snapshots',
-  '/plan': 'Prioritized Improvement Plan',
-  '/cases': 'Case Details & Evidence',
-  '/progress': 'Report Comparison & Verification',
-  '/disputes': 'Dispute Tracker',
-  '/planner': 'Payments & Utilization Planner',
-  '/settings': 'Privacy & Settings',
+  '/dashboard': 'Credit profile overview',
+  '/reports/': 'Snapshot details',
+  '/reports': 'Credit report snapshots',
+  '/plan': 'Prioritized improvement plan',
+  '/cases': 'Case details',
+  '/progress': 'Progress & verification',
+  '/disputes': 'Dispute tracker',
+  '/planner': 'Payments & utilization planner',
+  '/settings': 'Privacy & settings',
 };
 
 export function AppLayout() {
@@ -72,21 +72,21 @@ export function AppLayout() {
       />
 
       <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`} aria-label="Primary navigation">
-        <div className="sidebar-brand row-between">
-          <BrandLogo light showTagline />
+        <div className="sidebar-brand">
+          <BrandLogo showTagline />
           <button
             type="button"
             className="btn btn-ghost btn-sm"
-            style={{ color: '#fff', display: sidebarOpen ? 'inline-flex' : 'none' }}
+            style={{ display: sidebarOpen ? 'inline-flex' : 'none' }}
             onClick={() => setSidebarOpen(false)}
             aria-label="Close navigation menu"
           >
-            <X size={18} />
+            <X size={16} strokeWidth={1.5} />
           </button>
         </div>
 
         <nav className="sidebar-nav">
-          <div className="sidebar-section-label">Core Workflow</div>
+          <div className="sidebar-section-label">Workflow</div>
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -94,7 +94,9 @@ export function AppLayout() {
               className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
               onClick={() => setSidebarOpen(false)}
             >
-              <Icon size={17} />
+              <span className="sidebar-icon-slot">
+                <Icon size={16} strokeWidth={1.5} />
+              </span>
               <span>{label}</span>
             </NavLink>
           ))}
@@ -105,25 +107,27 @@ export function AppLayout() {
             className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
             onClick={() => setSidebarOpen(false)}
           >
-            <Settings size={17} />
-            <span>Privacy & Settings</span>
+            <span className="sidebar-icon-slot">
+              <Settings size={16} strokeWidth={1.5} />
+            </span>
+            <span>Privacy & settings</span>
           </NavLink>
         </nav>
 
         <div className="sidebar-footer">
-          <div style={{ fontWeight: 600, color: '#f8fafc', marginBottom: 2 }}>
+          <div style={{ fontWeight: 500, color: 'var(--text-primary)' }}>
             {user?.name}
           </div>
-          <div style={{ opacity: 0.72, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <div className="mono" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {user?.email}
           </div>
           <button
             type="button"
             className="btn btn-ghost btn-sm"
-            style={{ color: 'rgba(248,250,252,0.8)', paddingLeft: 0, marginTop: 10 }}
+            style={{ justifyContent: 'flex-start', paddingLeft: 0, marginTop: 8 }}
             onClick={handleLogout}
           >
-            <LogOut size={14} />
+            <LogOut size={16} strokeWidth={1.5} />
             Sign out
           </button>
         </div>
@@ -138,7 +142,7 @@ export function AppLayout() {
               onClick={() => setSidebarOpen(true)}
               aria-label="Open navigation menu"
             >
-              <Menu size={18} />
+              <Menu size={16} strokeWidth={1.5} />
             </button>
             <div className="topbar-title">{currentTitle}</div>
           </div>
@@ -151,8 +155,8 @@ export function AppLayout() {
                 onClick={handleResetDemo}
                 disabled={demoBusy}
               >
-                <Sparkles size={14} />
-                {demoBusy ? 'Loading...' : 'Load Priya Demo'}
+                <FileSpreadsheet size={16} strokeWidth={1.5} />
+                {demoBusy ? 'Loading demo' : 'Load demo'}
               </button>
             )}
             <button
@@ -160,7 +164,7 @@ export function AppLayout() {
               className="btn btn-ghost btn-sm"
               onClick={handleLogout}
             >
-              <LogOut size={14} />
+              <LogOut size={16} strokeWidth={1.5} />
               Sign out
             </button>
           </div>
@@ -169,8 +173,8 @@ export function AppLayout() {
         {Boolean(user?.is_demo_user) && (
           <div className="demo-banner">
             <span>
-              <strong>Fictional Demo Mode:</strong> Viewing Priya Sharma&apos;s sample profile
-              (Mumbai region). Not connected to any real credit bureau or bank.
+              <strong>Fictional Demo Mode:</strong> Priya Sharma sample profile (Mumbai region).
+              Not connected to any real credit bureau or bank.
             </span>
             <button
               type="button"
@@ -178,12 +182,12 @@ export function AppLayout() {
               onClick={handleResetDemo}
               disabled={demoBusy}
             >
-              {demoBusy ? 'Resetting...' : 'Reset Demo Data'}
+              {demoBusy ? 'Resetting' : 'Reset demo data'}
             </button>
           </div>
         )}
 
-        <main className="page-content">
+        <main className="page-content page-enter">
           <Outlet />
         </main>
       </div>

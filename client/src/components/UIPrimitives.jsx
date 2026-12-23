@@ -22,23 +22,25 @@ export function Alert({ tone = 'info', title, children }) {
           : Info;
   return (
     <div className={`alert alert-${tone}`} role={tone === 'danger' ? 'alert' : 'status'}>
-      <Icon size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+      <Icon size={16} strokeWidth={1.5} style={{ flexShrink: 0, marginTop: 2 }} />
       <div style={{ flex: 1 }}>
-        {title && <strong style={{ display: 'block', marginBottom: 2 }}>{title}</strong>}
+        {title && (
+          <div style={{ fontWeight: 500, marginBottom: 2 }}>{title}</div>
+        )}
         {children}
       </div>
     </div>
   );
 }
 
-export function LoadingState({ label = 'Loading...' }) {
+export function LoadingState({ label = 'Loading' }) {
   return (
     <div
       style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 10,
+        gap: 12,
         padding: '48px 16px',
         color: 'var(--text-secondary)',
       }}
@@ -55,17 +57,18 @@ export function EmptyState({ icon: Icon, title, description, action }) {
       {Icon && (
         <div
           style={{
-            width: 44,
-            height: 44,
-            borderRadius: 12,
+            width: 40,
+            height: 40,
+            borderRadius: 8,
             background: 'var(--bg-subtle)',
+            border: '1px solid var(--border-subtle)',
             color: 'var(--text-secondary)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Icon size={22} />
+          <Icon size={18} strokeWidth={1.5} />
         </div>
       )}
       <h3>{title}</h3>
@@ -78,33 +81,29 @@ export function EmptyState({ icon: Icon, title, description, action }) {
 export function UtilizationBar({ percent, threshold = 30 }) {
   if (percent === null || percent === undefined) {
     return (
-      <div className="field-hint" style={{ fontStyle: 'italic' }}>
-        Not calculated — positive credit limit or balance missing.
+      <div className="field-hint">
+        Not calculated — positive credit limit or balance missing
       </div>
     );
   }
   const clamped = Math.min(100, Math.max(0, percent));
   const color =
     percent > 100
-      ? '#b91c1c'
-      : percent > 70
-        ? '#c2410c'
-        : percent > threshold
-          ? '#d97706'
-          : '#0b6e4f';
+      ? 'var(--sem-danger-fg)'
+      : percent > threshold
+        ? 'var(--sem-warning-fg)'
+        : 'var(--accent)';
   return (
-    <div>
-      <div className="util-track" aria-label={`Utilization ${percent}%`}>
-        <div
-          className="util-fill"
-          style={{ width: `${clamped}%`, backgroundColor: color }}
-        />
-        <div
-          className="util-marker"
-          style={{ left: `${Math.min(100, Math.max(0, threshold))}%` }}
-          title={`${threshold}% educational guideline`}
-        />
-      </div>
+    <div className="util-track" aria-label={`Utilization ${percent}%`}>
+      <div
+        className="util-fill"
+        style={{ width: `${clamped}%`, backgroundColor: color }}
+      />
+      <div
+        className="util-marker"
+        style={{ left: `${Math.min(100, Math.max(0, threshold))}%` }}
+        title={`${threshold}% educational guideline`}
+      />
     </div>
   );
 }
@@ -129,7 +128,7 @@ export function Modal({ title, onClose, children }) {
             onClick={onClose}
             aria-label="Close modal"
           >
-            <X size={18} />
+            <X size={16} strokeWidth={1.5} />
           </button>
         </div>
         {children}

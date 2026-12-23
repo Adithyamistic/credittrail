@@ -16,11 +16,11 @@ export function ReportDetailPage() {
     api
       .getSnapshot(id)
       .then((res) => setData(res.data))
-      .catch((err) => setError(err.message || 'Could not load snapshot.'))
+      .catch((err) => setError(err.message || 'Could not load snapshot'))
       .finally(() => setLoading(false));
   }, [id]);
 
-  if (loading) return <LoadingState label="Loading snapshot..." />;
+  if (loading) return <LoadingState label="Loading snapshot" />;
   if (error) return <Alert tone="danger">{error}</Alert>;
 
   const { snapshot, analysis } = data;
@@ -29,21 +29,21 @@ export function ReportDetailPage() {
     <div className="stack-lg">
       <div className="page-header">
         <div>
-          <Link to="/reports" className="btn btn-ghost btn-sm" style={{ paddingLeft: 0, marginBottom: 4 }}>
-            <ArrowLeft size={14} /> Back to reports
+          <Link to="/reports" className="btn btn-ghost btn-sm" style={{ paddingLeft: 0 }}>
+            <ArrowLeft size={16} strokeWidth={1.5} /> Back to reports
           </Link>
-          <div className="row" style={{ marginTop: 4 }}>
+          <div className="row" style={{ marginTop: 8, gap: 12 }}>
             <h1>
               {snapshot.bureau} — {formatDate(snapshot.report_date)}
             </h1>
-            <Badge tone={snapshot.data_source === 'demo' ? 'warning' : 'info'}>
-              {snapshot.data_source === 'demo' ? 'Fictional demo' : 'Manually entered'}
-            </Badge>
+            <span className="meta-text">
+              {snapshot.data_source === 'demo' ? 'fictional demo' : 'manual entry'}
+            </span>
           </div>
           {snapshot.remarks && <p className="page-subtitle">{snapshot.remarks}</p>}
         </div>
         <Link to="/progress" className="btn btn-primary btn-sm">
-          <GitCompareArrows size={14} /> Compare against another snapshot
+          <GitCompareArrows size={16} strokeWidth={1.5} /> Compare snapshots
         </Link>
       </div>
 
@@ -54,12 +54,12 @@ export function ReportDetailPage() {
           <div className="metric-meta">{humanizeLabel(snapshot.score_source)}</div>
         </div>
         <div className="card card-compact">
-          <div className="metric-label">Known Balance</div>
+          <div className="metric-label">Known balance</div>
           <div className="metric-value">
             {formatINRFromPaise(analysis.totals.totalKnownBalancePaise)}
           </div>
           <div className="metric-meta">
-            {analysis.totals.isBalancePartial ? 'Partial data' : 'Active accounts'}
+            {analysis.totals.isBalancePartial ? 'partial data' : 'active accounts'}
           </div>
         </div>
         <div className="card card-compact">
@@ -77,12 +77,15 @@ export function ReportDetailPage() {
       </div>
 
       <div className="card stack">
-        <h2>Accounts ({snapshot.accounts.length})</h2>
+        <div className="row-between">
+          <h2>Accounts</h2>
+          <span className="meta-text">{snapshot.accounts.length} rows</span>
+        </div>
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Lender / Ref</th>
+                <th>Lender / ref</th>
                 <th>Type</th>
                 <th>Status</th>
                 <th>Balance</th>
@@ -95,15 +98,19 @@ export function ReportDetailPage() {
               {snapshot.accounts.map((acc) => (
                 <tr key={acc.id}>
                   <td>
-                    <div style={{ fontWeight: 600 }}>{acc.lender_name}</div>
+                    <div style={{ fontWeight: 500 }}>{acc.lender_name}</div>
                     {acc.external_reference && (
-                      <div className="field-hint">{acc.external_reference}</div>
+                      <div className="meta-text">{acc.external_reference}</div>
                     )}
-                    {acc.user_marked_closed && (
-                      <Badge tone="warning">User flagged closed</Badge>
-                    )}
-                    {acc.user_marked_not_mine && (
-                      <Badge tone="danger">User flagged not mine</Badge>
+                    {(acc.user_marked_closed || acc.user_marked_not_mine) && (
+                      <div className="row" style={{ marginTop: 4 }}>
+                        {acc.user_marked_closed && (
+                          <Badge tone="warning">Flagged closed</Badge>
+                        )}
+                        {acc.user_marked_not_mine && (
+                          <Badge tone="danger">Flagged not mine</Badge>
+                        )}
+                      </div>
                     )}
                   </td>
                   <td>{humanizeLabel(acc.account_type)}</td>
@@ -120,10 +127,10 @@ export function ReportDetailPage() {
                       {humanizeLabel(acc.account_status)}
                     </Badge>
                   </td>
-                  <td className="tabular-nums">{formatINRFromPaise(acc.outstanding_balance_paise)}</td>
-                  <td className="tabular-nums">{formatINRFromPaise(acc.credit_limit_paise)}</td>
-                  <td className="tabular-nums">{formatINRFromPaise(acc.overdue_amount_paise)}</td>
-                  <td className="field-hint">{acc.payment_history || '—'}</td>
+                  <td className="mono">{formatINRFromPaise(acc.outstanding_balance_paise)}</td>
+                  <td className="mono">{formatINRFromPaise(acc.credit_limit_paise)}</td>
+                  <td className="mono">{formatINRFromPaise(acc.overdue_amount_paise)}</td>
+                  <td className="meta-text">{acc.payment_history || '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -132,7 +139,10 @@ export function ReportDetailPage() {
       </div>
 
       <div className="card stack">
-        <h2>Enquiries ({snapshot.enquiries.length})</h2>
+        <div className="row-between">
+          <h2>Enquiries</h2>
+          <span className="meta-text">{snapshot.enquiries.length} rows</span>
+        </div>
         {snapshot.enquiries.length === 0 ? (
           <p>No enquiries entered in this snapshot.</p>
         ) : (
@@ -149,8 +159,8 @@ export function ReportDetailPage() {
               <tbody>
                 {snapshot.enquiries.map((enq) => (
                   <tr key={enq.id}>
-                    <td>{formatDate(enq.enquiry_date)}</td>
-                    <td style={{ fontWeight: 600 }}>{enq.lender_name || 'Unnamed lender'}</td>
+                    <td className="mono">{formatDate(enq.enquiry_date)}</td>
+                    <td style={{ fontWeight: 500 }}>{enq.lender_name || 'Unnamed lender'}</td>
                     <td>{humanizeLabel(enq.enquiry_type)}</td>
                     <td>
                       <Badge tone={enq.recognition_status === 'unrecognized' ? 'danger' : 'neutral'}>

@@ -24,7 +24,7 @@ export function PlanPage() {
       setCases(res.data.cases || []);
       setNote(res.data.prioritizationNote || '');
     } catch (err) {
-      setError(err.message || 'Could not load improvement plan.');
+      setError(err.message || 'Could not load improvement plan');
     } finally {
       setLoading(false);
     }
@@ -38,17 +38,17 @@ export function PlanPage() {
     <div className="stack-lg">
       <div className="page-header">
         <div>
-          <h1>Prioritized Improvement Plan</h1>
+          <h1>Prioritized improvement plan</h1>
           <p className="page-subtitle">
             {note ||
-              'Deterministic rule-based cases ordered by urgency and severity. This is a workflow order, not a bureau scoring formula.'}
+              'Deterministic rule-based cases ordered by urgency and severity. Workflow order only, not a bureau scoring formula'}
           </p>
         </div>
         <div className="row">
           <select
             className="select"
             aria-label="Filter by status"
-            style={{ width: 'auto', minWidth: 170 }}
+            style={{ width: 'auto', minWidth: 180 }}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -82,21 +82,21 @@ export function PlanPage() {
       {error && <Alert tone="danger">{error}</Alert>}
 
       {loading ? (
-        <LoadingState label="Loading prioritized cases..." />
+        <LoadingState label="Loading prioritized cases" />
       ) : cases.length === 0 ? (
         <EmptyState
           icon={ListChecks}
           title="No matching cases"
           description={
             statusFilter || severityFilter
-              ? 'Try clearing your filters to view all cases.'
-              : 'Add a credit report snapshot on the Report Review page to run the deterministic diagnosis engine.'
+              ? 'Clear filters to view all cases'
+              : 'Add a credit report snapshot on the Report review page to run the deterministic diagnosis engine.'
           }
           action={
             !statusFilter &&
             !severityFilter && (
               <Link to="/reports" className="btn btn-primary btn-sm">
-                Go to Report Review
+                Open report review
               </Link>
             )
           }
@@ -106,58 +106,62 @@ export function PlanPage() {
           {cases.map((item, idx) => {
             const sev = severityMeta(item.severity);
             const st = statusMeta(item.status);
+            const nodeClass =
+              item.status === 'confirmed'
+                ? 'trail-node-solid'
+                : item.status === 'unresolved'
+                  ? 'trail-node-danger'
+                  : item.status === 'awaiting_report' || item.status === 'action_reported_complete'
+                    ? 'trail-node-warning'
+                    : 'trail-node-hollow';
             return (
               <article key={item.id} className="case-card">
                 <div className="row-between">
-                  <div className="row">
-                    <span
-                      style={{
-                        fontFamily: 'var(--font-display)',
-                        fontWeight: 700,
-                        fontSize: 12,
-                        color: 'var(--text-muted)',
-                      }}
-                    >
-                      #{idx + 1}
-                    </span>
+                  <div className="row" style={{ gap: 8 }}>
+                    <span className={`trail-node ${nodeClass}`} />
+                    <span className="meta-text">#{String(idx + 1).padStart(2, '0')}</span>
                     <Badge tone={sev.tone}>{sev.label}</Badge>
                     <Badge tone={st.tone}>{st.label}</Badge>
-                    {item.data_source === 'demo' && <Badge tone="warning">Demo data</Badge>}
+                    {item.data_source === 'demo' && (
+                      <span className="meta-text">demo</span>
+                    )}
                   </div>
-                  <span className="field-hint">
-                    Band {item.priority_rank}: {item.priority_explanation?.bandLabel}
+                  <span className="meta-text">
+                    Band {item.priority_rank} · {item.priority_explanation?.bandLabel}
                   </span>
                 </div>
 
                 <div>
-                  <h3 style={{ fontSize: '1.05rem' }}>{item.title}</h3>
+                  <h3 style={{ fontSize: 16 }}>{item.title}</h3>
                   <p style={{ marginTop: 4 }}>{item.description}</p>
                 </div>
 
                 <div
                   style={{
                     background: 'var(--bg-subtle)',
-                    borderRadius: 8,
-                    padding: '10px 12px',
+                    borderRadius: 'var(--radius-control)',
+                    padding: '12px 16px',
                     fontSize: 13,
+                    color: 'var(--text-primary)',
                   }}
                 >
-                  <strong>Recommended next step:</strong> {item.recommended_action}
+                  <span style={{ fontWeight: 500 }}>Next step: </span>
+                  {item.recommended_action}
                 </div>
 
                 <div className="row-between">
-                  <div className="row field-hint">
+                  <div className="row meta-text" style={{ gap: 16 }}>
                     <span>Confidence: {item.confidence}</span>
                     {item.suggested_recheck_date && (
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                        <CalendarClock size={13} />
-                        Est. re-check: {formatDate(item.suggested_recheck_date)}
+                        <CalendarClock size={16} strokeWidth={1.5} />
+                        Est. re-check {formatDate(item.suggested_recheck_date)}
                       </span>
                     )}
                   </div>
-                  <Link to={`/cases/${item.id}`} className="btn btn-primary btn-sm">
-                    View details & track
-                    <ArrowRight size={14} />
+                  <Link to={`/cases/${item.id}`} className="btn btn-secondary btn-sm">
+                    View case
+                    <ArrowRight size={16} strokeWidth={1.5} />
                   </Link>
                 </div>
               </article>

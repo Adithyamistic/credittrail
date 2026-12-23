@@ -1,63 +1,71 @@
 :root {
-  /* Palette — Calm, trustworthy Indian fintech */
-  --bg-canvas: #f7f8fa;
+  /* Palette — Warm ledger-paper landing + quiet neutral app chrome */
+  --bg-landing: #f6f4ef;
+  --bg-canvas: #fafafa;
+  --bg-sidebar: #f3f3f1;
   --bg-surface: #ffffff;
-  --bg-subtle: #f1f4f7;
-  --bg-sidebar: #0f1e2e;
-  --bg-sidebar-hover: rgba(255, 255, 255, 0.08);
-  --bg-sidebar-active: rgba(16, 185, 129, 0.16);
+  --bg-subtle: #f4f3ef;
+  --bg-raised: #ecebe7;
 
-  --text-primary: #0f1e2e;
-  --text-secondary: #4a5a6a;
-  --text-muted: #6e7f90;
-  --text-inverse: #f8fafc;
+  /* Three text roles from one ink ramp */
+  --text-primary: #1d1c19;
+  --text-secondary: #55524c;
+  --text-muted: #76726a;
 
-  --border-subtle: #e4e9ee;
-  --border-strong: #cdd6df;
+  /* Quiet hairlines (ink at low opacity) */
+  --border-subtle: rgba(29, 28, 25, 0.08);
+  --border-strong: rgba(29, 28, 25, 0.16);
 
-  /* Brand accents — Forest teal / slate navy */
-  --brand-primary: #0b6e4f;
-  --brand-primary-hover: #085940;
-  --brand-primary-soft: #e7f4ef;
-  --brand-accent: #1d4e89;
-  --brand-accent-soft: #eaf1f9;
+  /* Single restrained accent — Forest ink (contrast > 5.8:1 with white) */
+  --accent: #0b6e4f;
+  --accent-hover: #08583f;
+  --accent-ink: #095c42;
+  --accent-soft: #eaf3ef;
 
-  /* Semantic statuses */
-  --status-confirmed-bg: #e7f6ee;
-  --status-confirmed-fg: #0b6b43;
-  --status-confirmed-border: #bce3ce;
+  /* Toned semantic colors (only carry real meaning) */
+  --sem-positive-bg: #eef7f2;
+  --sem-positive-fg: #14633c;
+  --sem-positive-border: rgba(20, 99, 60, 0.18);
 
-  --status-warning-bg: #fef5e7;
-  --status-warning-fg: #9a5b00;
-  --status-warning-border: #f7dca8;
+  --sem-warning-bg: #faf4e8;
+  --sem-warning-fg: #82520a;
+  --sem-warning-border: rgba(130, 82, 10, 0.2);
 
-  --status-danger-bg: #fdeeee;
-  --status-danger-fg: #a12626;
-  --status-danger-border: #f5c3c3;
+  --sem-danger-bg: #faefef;
+  --sem-danger-fg: #992424;
+  --sem-danger-border: rgba(153, 36, 36, 0.18);
 
-  --status-info-bg: #ecf3fb;
-  --status-info-fg: #1d4e89;
-  --status-info-border: #c4daf2;
+  --sem-info-bg: #f1f4f7;
+  --sem-info-fg: #2c4a6b;
+  --sem-info-border: rgba(44, 74, 107, 0.18);
 
-  --status-neutral-bg: #f1f4f7;
-  --status-neutral-fg: #4a5a6a;
-  --status-neutral-border: #dde3e9;
+  --sem-neutral-bg: #f3f3f1;
+  --sem-neutral-fg: #55524c;
+  --sem-neutral-border: rgba(29, 28, 25, 0.1);
 
-  /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  /* Typography — IBM Plex Sans + IBM Plex Mono */
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Spacing & radius */
+  /* Nested radius scale */
+  --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
-  --radius-pill: 999px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
 
-  --shadow-sm: 0 1px 2px rgba(15, 30, 46, 0.04);
-  --shadow-md: 0 4px 14px rgba(15, 30, 46, 0.06);
-  --shadow-lg: 0 14px 36px rgba(15, 30, 46, 0.12);
+  /* Subtle neutral shadows (light theme) */
+  --shadow-xs: 0 1px 2px rgba(29, 28, 25, 0.04);
+  --shadow-sm: 0 2px 8px rgba(29, 28, 25, 0.05);
+  --shadow-modal: 0 12px 32px rgba(29, 28, 25, 0.12);
 
-  --sidebar-width: 248px;
-  --topbar-height: 60px;
+  /* Layout metrics (4px grid) */
+  --sidebar-width: 240px;
+  --topbar-height: 56px;
+
+  /* Unified motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-menu: 180ms;
+  --dur-enter: 340ms;
 }

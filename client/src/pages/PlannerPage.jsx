@@ -33,7 +33,7 @@ export function PlannerPage() {
         setPayForm((f) => ({ ...f, lenderName: uRes.data.utilization.cards[0].lenderName }));
       }
     } catch (err) {
-      setError(err.message || 'Could not load utilization planner.');
+      setError(err.message || 'Could not load utilization planner');
     } finally {
       setLoading(false);
     }
@@ -59,7 +59,7 @@ export function PlannerPage() {
       });
       setSimulation(res.data);
     } catch (err) {
-      setError(err.message || 'Simulation failed.');
+      setError(err.message || 'Simulation failed');
     }
   };
 
@@ -75,11 +75,11 @@ export function PlannerPage() {
       });
       await loadData();
     } catch (err) {
-      setError(err.message || 'Could not save payment record.');
+      setError(err.message || 'Could not save payment record');
     }
   };
 
-  if (loading) return <LoadingState label="Loading planner..." />;
+  if (loading) return <LoadingState label="Loading planner" />;
 
   const cards = utilData?.utilization?.cards || [];
 
@@ -87,17 +87,17 @@ export function PlannerPage() {
     <div className="stack-lg">
       <div className="page-header">
         <div>
-          <h1>Payments & Utilization Planner</h1>
+          <h1>Payments & utilization planner</h1>
           <p className="page-subtitle">
             Explore how paying down card balances affects arithmetic utilization. Simulations never
-            predict or guarantee a credit score change.
+            predict or guarantee a credit score change
           </p>
         </div>
       </div>
 
       <Alert tone="warning" title="Minimum due vs. full balance">
         Paying only the minimum amount due avoids a missed-payment status on that bill, but it is
-        NOT equivalent to clearing the full outstanding balance — revolving interest accrues and
+        not equivalent to clearing the full outstanding balance — revolving interest accrues and
         reported utilization stays elevated.
       </Alert>
 
@@ -106,17 +106,18 @@ export function PlannerPage() {
       {cards.length === 0 ? (
         <EmptyState
           icon={Calculator}
-          title="No credit cards available to simulate"
-          description="Add a report snapshot containing active credit cards with positive credit limits to use the what-if utilization simulator."
+          title="No credit cards available"
+          description="Add a report snapshot containing active credit cards with positive credit limits to use the utilization simulator."
         />
       ) : (
         <form onSubmit={handleSimulate} className="card stack">
-          <h2>What-if utilization simulator (P1)</h2>
-          <p className="field-hint">
-            Current known-limit utilization:{' '}
-            <strong>{utilData.utilization.aggregateUtilizationPercent ?? '—'}%</strong>{' '}
-            (educational guideline: {utilData.utilization.thresholdPercent}%).
-          </p>
+          <div>
+            <h2>What-if utilization simulator</h2>
+            <p className="meta-text" style={{ marginTop: 4 }}>
+              Current utilization: {utilData.utilization.aggregateUtilizationPercent ?? '—'}% ·
+              Educational guideline: {utilData.utilization.thresholdPercent}%
+            </p>
+          </div>
 
           <div className="stack">
             {cards
@@ -126,23 +127,23 @@ export function PlannerPage() {
                   key={c.id}
                   className="row-between"
                   style={{
-                    padding: 12,
-                    borderRadius: 10,
+                    padding: 16,
+                    borderRadius: 'var(--radius-control)',
                     background: 'var(--bg-canvas)',
                     border: '1px solid var(--border-subtle)',
                   }}
                 >
                   <div>
-                    <strong>{c.lenderName}</strong>
-                    <div className="field-hint tabular-nums">
-                      Balance: {formatINRFromPaise(c.outstandingBalancePaise)} / Limit:{' '}
-                      {formatINRFromPaise(c.creditLimitPaise)} ({c.utilizationPercent}%)
+                    <div style={{ fontWeight: 500 }}>{c.lenderName}</div>
+                    <div className="meta-text" style={{ marginTop: 4 }}>
+                      {formatINRFromPaise(c.outstandingBalancePaise)} /{' '}
+                      {formatINRFromPaise(c.creditLimitPaise)} · {c.utilizationPercent}%
                     </div>
                   </div>
-                  <div className="field" style={{ width: 190 }}>
+                  <div className="field" style={{ width: 200 }}>
                     <label>Planned payment (₹)</label>
                     <input
-                      className="input tabular-nums"
+                      className="input mono"
                       type="number"
                       min="0"
                       step="1"
@@ -157,7 +158,7 @@ export function PlannerPage() {
 
           <div>
             <button type="submit" className="btn btn-primary">
-              <Calculator size={15} /> Calculate arithmetic change
+              <Calculator size={16} strokeWidth={1.5} /> Calculate change
             </button>
           </div>
 
@@ -165,20 +166,20 @@ export function PlannerPage() {
             <div
               className="stack"
               style={{
-                padding: 14,
-                borderRadius: 10,
-                background: 'var(--brand-primary-soft)',
-                border: '1px solid var(--status-confirmed-border)',
+                padding: 16,
+                borderRadius: 'var(--radius-control)',
+                background: 'var(--sem-positive-bg)',
+                border: '1px solid var(--sem-positive-border)',
               }}
             >
               <div className="row-between">
-                <strong>Projected aggregate utilization</strong>
-                <strong className="tabular-nums" style={{ fontSize: 16 }}>
+                <span style={{ fontWeight: 500 }}>Projected aggregate utilization</span>
+                <span className="mono" style={{ fontWeight: 500, fontSize: 16 }}>
                   {simulation.before.aggregateUtilizationPercent}% →{' '}
                   {simulation.after.aggregateUtilizationPercent}% (
                   {simulation.deltaPercent > 0 ? '+' : ''}
                   {simulation.deltaPercent}%)
-                </strong>
+                </span>
               </div>
               <UtilizationBar
                 percent={simulation.after.aggregateUtilizationPercent}
@@ -205,7 +206,7 @@ export function PlannerPage() {
           <div className="field">
             <label>Amount paid (₹)</label>
             <input
-              className="input"
+              className="input mono"
               type="number"
               required
               min="0"
@@ -217,7 +218,7 @@ export function PlannerPage() {
           <div className="field">
             <label>Payment date</label>
             <input
-              className="input"
+              className="input mono"
               type="date"
               required
               value={payForm.paymentDate}
@@ -239,7 +240,7 @@ export function PlannerPage() {
             </select>
           </div>
           <div className="field field-full">
-            <button type="submit" className="btn btn-secondary">
+            <button type="submit" className="btn btn-secondary" style={{ alignSelf: 'flex-start' }}>
               Save payment record
             </button>
           </div>
@@ -260,9 +261,9 @@ export function PlannerPage() {
               <tbody>
                 {payments.map((p) => (
                   <tr key={p.id}>
-                    <td>{formatDate(p.payment_date)}</td>
-                    <td style={{ fontWeight: 600 }}>{p.lender_name}</td>
-                    <td className="tabular-nums">{formatINRFromRupees(p.amount)}</td>
+                    <td className="mono">{formatDate(p.payment_date)}</td>
+                    <td style={{ fontWeight: 500 }}>{p.lender_name}</td>
+                    <td className="mono">{formatINRFromRupees(p.amount)}</td>
                     <td>{humanizeLabel(p.payment_status)}</td>
                     <td className="field-hint">{p.notes || '—'}</td>
                   </tr>

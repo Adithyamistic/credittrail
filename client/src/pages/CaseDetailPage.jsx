@@ -1,13 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import {
-  ArrowLeft,
-  CalendarClock,
-  CheckCircle2,
-  ClipboardPlus,
-  Scale,
-  ShieldAlert,
-} from 'lucide-react';
+import { ArrowLeft, CalendarClock, ClipboardPlus, Scale } from 'lucide-react';
 import { api } from '../services/api.js';
 import { Alert, Badge, LoadingState, Modal } from '../components/UIPrimitives.jsx';
 import { formatDate, humanizeLabel, severityMeta, statusMeta } from '../utils/format.js';
@@ -63,7 +56,7 @@ export function CaseDetailPage() {
                   : 'incorrect_account_status',
       }));
     } catch (err) {
-      setError(err.message || 'Could not load case.');
+      setError(err.message || 'Could not load case');
     } finally {
       setLoading(false);
     }
@@ -96,7 +89,7 @@ export function CaseDetailPage() {
       });
       await loadCase();
     } catch (err) {
-      setError(err.message || 'Could not record action.');
+      setError(err.message || 'Could not record action');
     } finally {
       setSaving(false);
     }
@@ -114,13 +107,13 @@ export function CaseDetailPage() {
       setShowDisputeModal(false);
       navigate('/disputes');
     } catch (err) {
-      setError(err.message || 'Could not create dispute.');
+      setError(err.message || 'Could not create dispute');
     } finally {
       setSaving(false);
     }
   };
 
-  if (loading) return <LoadingState label="Loading case details..." />;
+  if (loading) return <LoadingState label="Loading case details" />;
   if (error && !item) return <Alert tone="danger">{error}</Alert>;
 
   const sev = severityMeta(item.severity);
@@ -131,13 +124,15 @@ export function CaseDetailPage() {
       <div className="page-header">
         <div>
           <Link to="/plan" className="btn btn-ghost btn-sm" style={{ paddingLeft: 0 }}>
-            <ArrowLeft size={14} /> Back to improvement plan
+            <ArrowLeft size={16} strokeWidth={1.5} /> Back to improvement plan
           </Link>
-          <div className="row" style={{ marginTop: 8, marginBottom: 6 }}>
-            <Badge tone={sev.tone}>{sev.label} severity</Badge>
+          <div className="row" style={{ marginTop: 8, marginBottom: 8, gap: 8 }}>
+            <Badge tone={sev.tone}>{sev.label}</Badge>
             <Badge tone={st.tone}>{st.label}</Badge>
-            <Badge tone="neutral">Confidence: {item.confidence}</Badge>
-            {item.data_source === 'demo' && <Badge tone="warning">Fictional demo</Badge>}
+            <span className="meta-text">Confidence: {item.confidence}</span>
+            {item.data_source === 'demo' && (
+              <span className="meta-text">· fictional demo</span>
+            )}
           </div>
           <h1>{item.title}</h1>
           <p className="page-subtitle">{item.description}</p>
@@ -148,32 +143,44 @@ export function CaseDetailPage() {
           className="btn btn-secondary btn-sm"
           onClick={() => setShowDisputeModal(true)}
         >
-          <Scale size={14} /> Start dispute tracker
+          <Scale size={16} strokeWidth={1.5} /> Log dispute
         </button>
       </div>
 
       {error && <Alert tone="danger">{error}</Alert>}
-      {notice && <Alert tone="warning" title="Proof, not checkboxes">{notice}</Alert>}
+      {notice && (
+        <Alert tone="warning" title="Proof, not checkboxes">
+          {notice}
+        </Alert>
+      )}
 
-      <div className="grid-2">
+      <div className="grid-asymmetric">
         <div className="card stack">
-          <h3>Why it matters</h3>
-          <p>{item.why_it_matters}</p>
+          <div>
+            <h3>Why it matters</h3>
+            <p style={{ marginTop: 4 }}>{item.why_it_matters}</p>
+          </div>
 
           <hr className="divider" />
 
-          <h3>Recommended next steps</h3>
-          <p>{item.recommended_action}</p>
+          <div>
+            <h3>Recommended next steps</h3>
+            <p style={{ marginTop: 4 }}>{item.recommended_action}</p>
+          </div>
 
           <hr className="divider" />
 
-          <h3>Limitations & caveats</h3>
-          <p className="field-hint">{item.limitations}</p>
+          <div>
+            <h3>Limitations and caveats</h3>
+            <p className="field-hint" style={{ marginTop: 4 }}>
+              {item.limitations}
+            </p>
+          </div>
 
           {item.suggested_recheck_date && (
             <Alert tone="info" title={`Estimated re-check: ${formatDate(item.suggested_recheck_date)}`}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                <CalendarClock size={14} />
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <CalendarClock size={16} strokeWidth={1.5} />
                 {item.recheck_basis}
               </span>
             </Alert>
@@ -181,11 +188,13 @@ export function CaseDetailPage() {
         </div>
 
         <div className="card stack">
-          <h3>Record an action or note</h3>
-          <p className="field-hint">
-            Recording an action does NOT automatically mark this case confirmed. Only comparing a
-            newer report snapshot can verify a change.
-          </p>
+          <div>
+            <h3>Record an action or note</h3>
+            <p className="field-hint" style={{ marginTop: 4 }}>
+              Recording an action does not mark this case confirmed. Only comparing a newer report
+              snapshot verifies a change
+            </p>
+          </div>
 
           <form onSubmit={handleLogAction} className="stack">
             <div className="form-grid">
@@ -210,7 +219,7 @@ export function CaseDetailPage() {
                 <label htmlFor="action-date">Date</label>
                 <input
                   id="action-date"
-                  className="input"
+                  className="input mono"
                   type="date"
                   required
                   value={actionForm.actionDate}
@@ -220,32 +229,32 @@ export function CaseDetailPage() {
             </div>
 
             <div className="field">
-              <label htmlFor="action-desc">What did you do?</label>
+              <label htmlFor="action-desc">Summary</label>
               <input
                 id="action-desc"
                 className="input"
                 required
                 minLength={3}
-                placeholder="e.g. Paid ₹35,000 toward card balance and saved receipt"
+                placeholder="Paid ₹35,000 toward card balance"
                 value={actionForm.description}
                 onChange={(e) => setActionForm({ ...actionForm, description: e.target.value })}
               />
             </div>
 
             <div className="field">
-              <label htmlFor="action-notes">Notes (optional)</label>
+              <label htmlFor="action-notes">Notes</label>
               <textarea
                 id="action-notes"
                 className="textarea"
-                placeholder="Optional ticket number, NOC ref, or reminder (no sensitive credentials)"
+                placeholder="Ticket number, NOC ref, or reminder (no credentials)"
                 value={actionForm.notes}
                 onChange={(e) => setActionForm({ ...actionForm, notes: e.target.value })}
               />
             </div>
 
             <button type="submit" className="btn btn-primary" disabled={saving}>
-              <ClipboardPlus size={15} />
-              {saving ? 'Recording...' : 'Record action (keeps unverified)'}
+              <ClipboardPlus size={16} strokeWidth={1.5} />
+              {saving ? 'Recording' : 'Record action'}
             </button>
           </form>
         </div>
@@ -267,8 +276,8 @@ export function CaseDetailPage() {
               <tbody>
                 {item.evidence.map((ev) => (
                   <tr key={ev.id}>
-                    <td style={{ fontWeight: 600 }}>{humanizeLabel(ev.field_name)}</td>
-                    <td className="tabular-nums">{ev.current_value || '—'}</td>
+                    <td style={{ fontWeight: 500 }}>{humanizeLabel(ev.field_name)}</td>
+                    <td className="mono">{ev.current_value || '—'}</td>
                     <td>{ev.explanation}</td>
                   </tr>
                 ))}
@@ -280,56 +289,65 @@ export function CaseDetailPage() {
         )}
       </div>
 
-      {/* Merged Chronological History */}
+      {/* Signature Trail-Rail History */}
       <div className="card stack">
         <div className="row-between">
-          <h2>Case history: user actions vs. report verifications</h2>
+          <div>
+            <h2>Case history: user actions vs. report verifications</h2>
+            <div className="row meta-text" style={{ marginTop: 4, gap: 16 }}>
+              <span className="row" style={{ gap: 6 }}>
+                <span className="trail-node trail-node-hollow" /> User-reported
+              </span>
+              <span className="row" style={{ gap: 6 }}>
+                <span className="trail-node trail-node-solid" /> Report-verified
+              </span>
+            </div>
+          </div>
           <Link to="/progress" className="btn btn-secondary btn-sm">
-            Compare newer report →
+            Compare newer report
           </Link>
         </div>
 
         <div className="timeline">
           {history.map((ev, idx) => {
             const isVerified = ev.type === 'report_verification';
-            const dotBg = isVerified
+            const nodeClass = isVerified
               ? ev.status === 'confirmed'
-                ? 'var(--status-confirmed-bg)'
-                : 'var(--status-danger-bg)'
-              : ev.type === 'user_action'
-                ? 'var(--status-warning-bg)'
-                : 'var(--status-info-bg)';
-            const dotFg = isVerified
-              ? ev.status === 'confirmed'
-                ? 'var(--status-confirmed-fg)'
-                : 'var(--status-danger-fg)'
-              : ev.type === 'user_action'
-                ? 'var(--status-warning-fg)'
-                : 'var(--status-info-fg)';
+                ? 'trail-node-solid'
+                : 'trail-node-danger'
+              : 'trail-node-hollow';
 
             return (
               <div key={idx} className="timeline-item">
-                <div className="timeline-dot" style={{ background: dotBg, color: dotFg }}>
-                  {isVerified ? (
-                    ev.status === 'confirmed' ? (
-                      <CheckCircle2 size={14} />
-                    ) : (
-                      <ShieldAlert size={14} />
-                    )
-                  ) : (
-                    '•'
-                  )}
+                <div className="timeline-dot-wrap">
+                  <span className={`trail-node ${nodeClass}`} />
                 </div>
                 <div style={{ flex: 1 }}>
                   <div className="row" style={{ gap: 8 }}>
-                    <strong style={{ fontSize: 13.5 }}>{ev.title}</strong>
-                    <Badge tone={isVerified ? (ev.status === 'confirmed' ? 'confirmed' : 'danger') : 'neutral'}>
-                      {isVerified ? 'Report evidence' : ev.type === 'user_action' ? 'User-reported' : 'System'}
+                    <span style={{ fontWeight: 500, fontSize: 14 }}>{ev.title}</span>
+                    <span className="meta-text">{formatDate(ev.timestamp)}</span>
+                    <Badge
+                      tone={
+                        isVerified
+                          ? ev.status === 'confirmed'
+                            ? 'confirmed'
+                            : 'danger'
+                          : 'neutral'
+                      }
+                    >
+                      {isVerified
+                        ? 'Report evidence'
+                        : ev.type === 'user_action'
+                          ? 'User-reported'
+                          : 'System'}
                     </Badge>
-                    <span className="field-hint">{formatDate(ev.timestamp)}</span>
                   </div>
-                  <p style={{ marginTop: 3 }}>{ev.description}</p>
-                  {ev.notes && <div className="field-hint" style={{ marginTop: 2 }}>{ev.notes}</div>}
+                  <p style={{ marginTop: 4 }}>{ev.description}</p>
+                  {ev.notes && (
+                    <div className="field-hint" style={{ marginTop: 4 }}>
+                      {ev.notes}
+                    </div>
+                  )}
                 </div>
               </div>
             );
@@ -341,12 +359,11 @@ export function CaseDetailPage() {
         <Modal title="Log a dispute for this case" onClose={() => setShowDisputeModal(false)}>
           <form onSubmit={handleCreateDispute} className="stack">
             <p className="field-hint">
-              Tracking aid only (references RBI/2023-24/72, 30-calendar-day timeline). Not legal
-              advice.
+              Tracking aid referencing RBI/2023-24/72 (30-calendar-day timeline). Not legal advice
             </p>
             <div className="form-grid">
               <div className="field">
-                <label>Bureau / Channel</label>
+                <label>Bureau / channel</label>
                 <select
                   className="select"
                   value={disputeForm.bureau}
@@ -386,9 +403,9 @@ export function CaseDetailPage() {
                 />
               </div>
               <div className="field">
-                <label>Filing date (optional)</label>
+                <label>Filing date</label>
                 <input
-                  className="input"
+                  className="input mono"
                   type="date"
                   value={disputeForm.filedDate}
                   onChange={(e) => setDisputeForm({ ...disputeForm, filedDate: e.target.value })}
@@ -396,16 +413,16 @@ export function CaseDetailPage() {
               </div>
             </div>
             <div className="field">
-              <label>Reference / Ticket number (optional)</label>
+              <label>Reference number</label>
               <input
-                className="input"
-                placeholder="e.g. CIBIL-2026-XXXXX"
+                className="input mono"
+                placeholder="CIBIL-2026-XXXXX"
                 value={disputeForm.referenceNumber}
                 onChange={(e) => setDisputeForm({ ...disputeForm, referenceNumber: e.target.value })}
               />
             </div>
             <div className="field">
-              <label>Summary / notes</label>
+              <label>Summary notes</label>
               <textarea
                 className="textarea"
                 value={disputeForm.resolutionNotes}
@@ -414,7 +431,7 @@ export function CaseDetailPage() {
             </div>
             <div className="row">
               <button type="submit" className="btn btn-primary" disabled={saving}>
-                {saving ? 'Saving...' : 'Save dispute tracker'}
+                {saving ? 'Saving' : 'Save dispute'}
               </button>
               <button
                 type="button"

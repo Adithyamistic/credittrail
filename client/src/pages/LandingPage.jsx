@@ -1,33 +1,64 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  ArrowRight,
-  CheckCircle2,
-  ClipboardList,
-  FileSearch,
-  GitCompareArrows,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowRight, FileSpreadsheet } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo.jsx';
-import { Alert } from '../components/UIPrimitives.jsx';
+import { Alert, Badge } from '../components/UIPrimitives.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
-const WORKFLOW_STEPS = [
+const LEDGER_ROWS = [
   {
-    icon: FileSearch,
-    title: '1. Review & Diagnose',
-    text: 'Enter a credit report snapshot manually and inspect deterministic checks across utilization, overdues, enquiries, and accuracy.',
+    node: 'trail-node-solid',
+    ref: 'CC-DEMO-01',
+    title: 'HDFC Regalia Card (Demo)',
+    detail: 'Reported balance fell ₹93,600 → ₹33,600 · Utilization 78% → 28%',
+    date: 'CIBIL · 16 Dec 2026',
+    status: 'Confirmed',
+    tone: 'confirmed',
   },
   {
-    icon: ClipboardList,
-    title: '2. Prioritize & Act',
-    text: 'See ordered, plain-language cases. Record payments, lender calls, or disputes — without confusing checkboxes for proof.',
+    node: 'trail-node-danger',
+    ref: 'PL-DEMO-01',
+    title: 'Axis Personal Loan (Demo)',
+    detail: 'Overdue ₹14,200 still present in newer report · Marker 030',
+    date: 'CIBIL · 16 Dec 2026',
+    status: 'Unresolved',
+    tone: 'danger',
   },
   {
-    icon: GitCompareArrows,
-    title: '3. Re-check & Verify',
-    text: 'Add a newer report after the next reporting cycle. Compare snapshots side-by-side to confirm whether each issue actually changed.',
+    node: 'trail-node-warning',
+    ref: 'CD-DEMO-01',
+    title: 'Bajaj Finserv CD Loan (Demo)',
+    detail: 'Dispute DEMO-CIBIL-2026-8841 under review · 25 of 30 days elapsed',
+    date: 'Filed 28 Nov 2026',
+    status: 'Dispute open',
+    tone: 'warning',
+  },
+  {
+    node: 'trail-node-hollow',
+    ref: 'ENQ-DEMO-03',
+    title: 'Unknown NBFC Finance (Demo)',
+    detail: 'Verification request sent by borrower · Awaiting next cycle',
+    date: 'Logged 18 Dec 2026',
+    status: 'Awaiting report',
+    tone: 'neutral',
+  },
+];
+
+const WORKFLOW_ITEMS = [
+  {
+    num: '01',
+    title: 'Review a snapshot',
+    text: 'Enter accounts, balances, credit limits, and enquiries manually from a credit report PDF without sharing PAN, Aadhaar, card numbers, or OTPs.',
+  },
+  {
+    num: '02',
+    title: 'Act on ordered cases',
+    text: 'Deterministic rules flag overdues, high utilization, unrecognized enquiries, and discrepancies, and separate user-reported actions from verified outcomes.',
+  },
+  {
+    num: '03',
+    title: 'Verify in a newer report',
+    text: 'Compare the next snapshot side by side after the reporting cycle. Each case updates to confirmed, unresolved, or awaiting newer report.',
   },
 ];
 
@@ -58,7 +89,7 @@ export function LandingPage() {
       await loadDemoData();
       navigate('/dashboard');
     } catch (err) {
-      setError(err.message || 'Unable to launch demo profile right now.');
+      setError(err.message || 'Unable to launch demo profile right now');
     } finally {
       setDemoLoading(false);
     }
@@ -68,18 +99,21 @@ export function LandingPage() {
     <div className="public-page">
       <header className="public-nav">
         <BrandLogo />
-        <div className="row">
+        <div className="row" style={{ gap: 16 }}>
           {user ? (
             <Link to="/dashboard" className="btn btn-primary btn-sm">
-              Go to Dashboard
-              <ArrowRight size={14} />
+              Open dashboard
+              <ArrowRight size={16} strokeWidth={1.5} />
             </Link>
           ) : (
             <>
-              <Link to="/login" className="btn btn-ghost btn-sm">
+              <Link
+                to="/login"
+                style={{ fontSize: 14, color: 'var(--text-secondary)', fontWeight: 500 }}
+              >
                 Sign in
               </Link>
-              <Link to="/register" className="btn btn-primary btn-sm">
+              <Link to="/register" className="btn btn-ink btn-sm">
                 Create account
               </Link>
             </>
@@ -90,146 +124,105 @@ export function LandingPage() {
       <main style={{ flex: 1 }}>
         <section className="hero-section">
           <div className="stack-lg">
-            <div>
-              <span className="badge badge-confirmed" style={{ marginBottom: 14 }}>
-                <ShieldCheck size={13} />
-                Deterministic rules · Zero invented score predictions
-              </span>
+            <div className="stack">
               <h1 className="hero-title">
                 Know what to fix first.
                 <br />
                 Know whether it got fixed.
               </h1>
-              <p
-                style={{
-                  fontSize: '1.05rem',
-                  marginTop: 16,
-                  maxWidth: '52ch',
-                  color: 'var(--text-secondary)',
-                }}
-              >
-                CreditTrail turns your credit report into a prioritized action plan and tracks
-                each case until a newer report confirms the change. Built for Indian borrowers
-                who want clarity before their next loan.
+              <p className="hero-subhead">
+                CreditTrail turns Indian credit reports into an ordered action ledger and keeps
+                every case open until a newer report confirms the change
               </p>
             </div>
 
             {error && <Alert tone="danger">{error}</Alert>}
 
-            <div className="row">
+            <div className="row" style={{ gap: 12 }}>
               <button
                 type="button"
                 className="btn btn-primary"
                 onClick={handleLaunchDemo}
                 disabled={demoLoading}
               >
-                <Sparkles size={16} />
-                {demoLoading ? 'Preparing Priya Demo...' : "Explore Priya's Fictional Demo"}
+                <FileSpreadsheet size={16} strokeWidth={1.5} />
+                {demoLoading ? 'Preparing demo' : "Explore Priya's Fictional Demo"}
               </button>
               <Link to="/register" className="btn btn-secondary">
-                Start with your own report
+                Enter your own report
               </Link>
             </div>
 
-            <div className="field-hint">
-              Demo creates an isolated local sample session with fictional Indian borrower data.
-              No live bureau connection, PAN, Aadhaar, card numbers, or OTPs are ever asked for.
+            <div className="field-hint" style={{ maxWidth: '52ch' }}>
+              Deterministic rules with zero invented score predictions. Demo uses fictional data
+              in an isolated local session with no live bureau link
             </div>
           </div>
 
-          <div className="card stack" style={{ padding: 24, boxShadow: 'var(--shadow-md)' }}>
-            <div className="row-between">
-              <h3>Proof, not checkboxes</h3>
-              <span className="badge badge-info">Core principle</span>
+          <div className="ledger-preview" aria-label="Sample verification ledger preview">
+            <div className="ledger-preview-bar">
+              <span style={{ fontWeight: 500, color: 'var(--text-primary)' }}>
+                Verification ledger — Priya Sharma (fictional demo)
+              </span>
+              <span className="mono">31 Oct → 16 Dec 2026</span>
             </div>
-            <hr className="divider" />
-            <div className="stack" style={{ gap: 12 }}>
-              <div
-                style={{
-                  padding: 12,
-                  borderRadius: 10,
-                  background: 'var(--status-warning-bg)',
-                  border: '1px solid var(--status-warning-border)',
-                }}
-              >
-                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--status-warning-fg)' }}>
-                  Step A — User records an action
+
+            {LEDGER_ROWS.map((row) => (
+              <div key={row.ref} className="ledger-row">
+                <div className="ledger-rail-col">
+                  <span className={`trail-node ${row.node}`} />
                 </div>
-                <div style={{ fontSize: 13, marginTop: 3, color: 'var(--text-primary)' }}>
-                  “Paid ₹60,000 toward card balance” → Marked <strong>awaiting newer report</strong>,
-                  never auto-closed.
+                <div className="stack-sm" style={{ gap: 4, minWidth: 0 }}>
+                  <div className="row" style={{ gap: 8 }}>
+                    <span style={{ fontWeight: 500, color: 'var(--text-primary)' }}>
+                      {row.title}
+                    </span>
+                    <span className="meta-text">{row.ref}</span>
+                  </div>
+                  <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+                    {row.detail}
+                  </div>
+                  <div className="meta-text">{row.date}</div>
                 </div>
+                <Badge tone={row.tone}>{row.status}</Badge>
               </div>
-              <div
-                style={{
-                  padding: 12,
-                  borderRadius: 10,
-                  background: 'var(--status-confirmed-bg)',
-                  border: '1px solid var(--status-confirmed-border)',
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: 12,
-                    fontWeight: 700,
-                    color: 'var(--status-confirmed-fg)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 5,
-                  }}
-                >
-                  <CheckCircle2 size={14} />
-                  Step B — Newer report confirms change
-                </div>
-                <div style={{ fontSize: 13, marginTop: 3, color: 'var(--text-primary)' }}>
-                  CIBIL snapshot shows 78% → 28% utilization →{' '}
-                  <strong>Confirmed in newer report</strong>.
-                </div>
-              </div>
-              <div
-                style={{
-                  padding: 12,
-                  borderRadius: 10,
-                  background: 'var(--status-danger-bg)',
-                  border: '1px solid var(--status-danger-border)',
-                }}
-              >
-                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--status-danger-fg)' }}>
-                  Step C — Or issue remains open
-                </div>
-                <div style={{ fontSize: 13, marginTop: 3, color: 'var(--text-primary)' }}>
-                  Overdue EMI still listed → Case stays <strong>unresolved</strong> with next steps
-                  to verify with the lender or bureau.
-                </div>
-              </div>
+            ))}
+
+            <div
+              className="row-between"
+              style={{
+                padding: '12px 20px',
+                background: 'var(--bg-subtle)',
+                borderTop: '1px solid var(--border-subtle)',
+                fontSize: 12,
+                color: 'var(--text-muted)',
+              }}
+            >
+              <span className="row" style={{ gap: 16 }}>
+                <span className="row" style={{ gap: 6 }}>
+                  <span className="trail-node trail-node-hollow" /> User-reported
+                </span>
+                <span className="row" style={{ gap: 6 }}>
+                  <span className="trail-node trail-node-solid" /> Report-verified
+                </span>
+              </span>
+              <span className="mono">Proof, not checkboxes</span>
             </div>
           </div>
         </section>
 
         <section
           style={{
-            maxWidth: 1100,
+            maxWidth: 1200,
             margin: '0 auto',
-            padding: '12px 24px 56px',
+            padding: '32px 32px 80px',
+            borderTop: '1px solid var(--border-subtle)',
           }}
         >
-          <div className="grid-3">
-            {WORKFLOW_STEPS.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="card stack">
-                <div
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 10,
-                    background: 'var(--brand-primary-soft)',
-                    color: 'var(--brand-primary)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Icon size={20} />
-                </div>
+          <div className="grid-3" style={{ gap: 32 }}>
+            {WORKFLOW_ITEMS.map(({ num, title, text }) => (
+              <div key={num} className="stack-sm">
+                <span className="meta-text">{num}</span>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </div>
@@ -241,15 +234,15 @@ export function LandingPage() {
       <footer
         style={{
           borderTop: '1px solid var(--border-subtle)',
-          background: 'var(--bg-surface)',
-          padding: '18px 24px',
+          background: 'var(--bg-landing)',
+          padding: '20px 32px',
           textAlign: 'center',
-          fontSize: 12.5,
+          fontSize: 12,
           color: 'var(--text-muted)',
         }}
       >
-        CreditTrail — Sure Financial Full-Stack Assignment MVP. Manual report-entry workflow only;
-        not connected to CIBIL, Experian, Equifax, or CRIF High Mark. Not legal or lending advice.
+        CreditTrail — Sure Financial full-stack assignment MVP. Manual report-entry workflow only;
+        not connected to CIBIL, Experian, Equifax, or CRIF High Mark. Not legal or lending advice
       </footer>
     </div>
   );

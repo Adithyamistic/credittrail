@@ -30,7 +30,7 @@ export function DisputesPage() {
       setDisputes(res.data.disputes || []);
       setTimelineNote(res.data.timelineNote || '');
     } catch (err) {
-      setError(err.message || 'Could not load disputes.');
+      setError(err.message || 'Could not load disputes');
     } finally {
       setLoading(false);
     }
@@ -48,7 +48,7 @@ export function DisputesPage() {
       setShowCreate(false);
       await loadDisputes();
     } catch (err) {
-      setError(err.message || 'Could not create dispute.');
+      setError(err.message || 'Could not create dispute');
     }
   };
 
@@ -57,7 +57,7 @@ export function DisputesPage() {
       await api.updateDispute(id, { status });
       await loadDisputes();
     } catch (err) {
-      setError(err.message || 'Could not update dispute status.');
+      setError(err.message || 'Could not update dispute status');
     }
   };
 
@@ -67,7 +67,7 @@ export function DisputesPage() {
       setCopied(false);
       setLetterModal(res.data.letter);
     } catch (err) {
-      setError(err.message || 'Could not generate dispute letter.');
+      setError(err.message || 'Could not generate dispute letter');
     }
   };
 
@@ -77,16 +77,16 @@ export function DisputesPage() {
     setCopied(true);
   };
 
-  if (loading) return <LoadingState label="Loading dispute tracker..." />;
+  if (loading) return <LoadingState label="Loading dispute tracker" />;
 
   return (
     <div className="stack-lg">
       <div className="page-header">
         <div>
-          <h1>Dispute Tracker</h1>
+          <h1>Dispute tracker</h1>
           <p className="page-subtitle">
             Track bureau or lender correction requests, reference numbers, and the 30-calendar-day
-            RBI informational tracking window.
+            RBI informational tracking window
           </p>
         </div>
         <button
@@ -94,7 +94,7 @@ export function DisputesPage() {
           className="btn btn-primary btn-sm"
           onClick={() => setShowCreate(true)}
         >
-          <FilePlus2 size={14} /> Log dispute
+          <FilePlus2 size={16} strokeWidth={1.5} /> Log dispute
         </button>
       </div>
 
@@ -105,7 +105,7 @@ export function DisputesPage() {
         <EmptyState
           icon={Scale}
           title="No disputes logged"
-          description="If a report entry appears inaccurate after verifying against your lender records, log it here to track complaint dates and draft a structured verification letter."
+          description="If a report entry appears inaccurate after verifying against lender records, log it here to track complaint dates and draft a verification letter."
         />
       ) : (
         <div className="stack">
@@ -114,16 +114,16 @@ export function DisputesPage() {
             return (
               <div key={d.id} className="card stack">
                 <div className="row-between">
-                  <div className="row">
+                  <div className="row" style={{ gap: 8 }}>
                     <Badge tone={meta.tone}>{meta.label}</Badge>
-                    <Badge tone="neutral">{d.bureau}</Badge>
-                    {d.data_source === 'demo' && <Badge tone="warning">Fictional demo</Badge>}
+                    <span className="meta-text">{d.bureau}</span>
+                    {d.data_source === 'demo' && <span className="meta-text">demo</span>}
                   </div>
-                  <div className="row">
+                  <div className="row" style={{ gap: 8 }}>
                     <select
                       className="select"
                       aria-label={`Update status for dispute ${d.id}`}
-                      style={{ width: 'auto', padding: '5px 10px', fontSize: 12.5 }}
+                      style={{ width: 'auto', height: 32, minHeight: 32, padding: '0 10px', fontSize: 13 }}
                       value={d.status}
                       onChange={(e) => handleStatusChange(d.id, e.target.value)}
                     >
@@ -140,7 +140,7 @@ export function DisputesPage() {
                       className="btn btn-secondary btn-sm"
                       onClick={() => handleOpenLetter(d.id)}
                     >
-                      <FileText size={13} /> Draft letter
+                      <FileText size={16} strokeWidth={1.5} /> Draft letter
                     </button>
                   </div>
                 </div>
@@ -149,8 +149,8 @@ export function DisputesPage() {
                   <h3>
                     {humanizeLabel(d.dispute_type)} — {d.lender_name || 'General entry'}
                   </h3>
-                  <div className="field-hint" style={{ marginTop: 3 }}>
-                    Filed: {d.filed_date ? formatDate(d.filed_date) : 'Not filed yet'} · Ref:{' '}
+                  <div className="meta-text" style={{ marginTop: 4 }}>
+                    Filed {d.filed_date ? formatDate(d.filed_date) : 'not filed'} · Ref{' '}
                     {d.reference_number || '—'}
                   </div>
                 </div>
@@ -162,7 +162,7 @@ export function DisputesPage() {
                     tone={d.timeline.isPast30Days ? 'warning' : 'info'}
                     title={`30-day tracking aid: ${
                       d.timeline.isPast30Days
-                        ? `${d.timeline.daysElapsed} days elapsed (past 30-day target ${formatDate(d.timeline.targetResolutionDate)})`
+                        ? `${d.timeline.daysElapsed} days elapsed (past target ${formatDate(d.timeline.targetResolutionDate)})`
                         : `${d.timeline.daysElapsed} of 30 calendar days elapsed (target ${formatDate(d.timeline.targetResolutionDate)})`
                     }`}
                   >
@@ -180,7 +180,7 @@ export function DisputesPage() {
           <form onSubmit={handleCreate} className="stack">
             <div className="form-grid">
               <div className="field">
-                <label>Bureau / Channel</label>
+                <label>Bureau / channel</label>
                 <select
                   className="select"
                   value={form.bureau}
@@ -222,7 +222,7 @@ export function DisputesPage() {
               <div className="field">
                 <label>Filing date</label>
                 <input
-                  className="input"
+                  className="input mono"
                   type="date"
                   value={form.filedDate}
                   onChange={(e) => setForm({ ...form, filedDate: e.target.value })}
@@ -230,9 +230,9 @@ export function DisputesPage() {
               </div>
             </div>
             <div className="field">
-              <label>Complaint reference number</label>
+              <label>Reference number</label>
               <input
-                className="input"
+                className="input mono"
                 value={form.referenceNumber}
                 onChange={(e) => setForm({ ...form, referenceNumber: e.target.value })}
               />
@@ -266,12 +266,12 @@ export function DisputesPage() {
           <div className="stack">
             <p className="field-hint">
               Copy and customize before sending directly to your lender or bureau. Do not include
-              OTPs, passwords, CVV, or full card numbers.
+              OTPs, passwords, CVV, or full card numbers
             </p>
             <div className="code-block">{letterModal}</div>
             <div className="row">
               <button type="button" className="btn btn-primary" onClick={handleCopy}>
-                <Copy size={14} /> {copied ? 'Copied!' : 'Copy draft letter'}
+                <Copy size={16} strokeWidth={1.5} /> {copied ? 'Copied' : 'Copy draft letter'}
               </button>
               <button
                 type="button"

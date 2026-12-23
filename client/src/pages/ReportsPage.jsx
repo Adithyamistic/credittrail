@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, FilePlus2, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { Eye, FilePlus2, FileSpreadsheet, Plus, Trash2 } from 'lucide-react';
 import { api } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Alert, Badge, EmptyState, LoadingState } from '../components/UIPrimitives.jsx';
@@ -57,7 +57,7 @@ export function ReportsPage() {
       const res = await api.listSnapshots();
       setSnapshots(res.data.snapshots || []);
     } catch (err) {
-      setError(err.message || 'Could not load report snapshots.');
+      setError(err.message || 'Could not load report snapshots');
     } finally {
       setLoading(false);
     }
@@ -95,7 +95,7 @@ export function ReportsPage() {
       };
       const res = await api.createSnapshot(payload);
       setSuccess(
-        `Snapshot saved (${res.data.snapshot.bureau}, ${formatDate(res.data.snapshot.report_date)}). Diagnosis engine updated ${res.data.generatedCasesCount} case(s).`
+        `Snapshot saved (${res.data.snapshot.bureau}, ${formatDate(res.data.snapshot.report_date)}). Diagnosis updated ${res.data.generatedCasesCount} case(s).`
       );
       setShowForm(false);
       setForm({
@@ -108,7 +108,7 @@ export function ReportsPage() {
       });
       await loadSnapshots();
     } catch (err) {
-      setError(err.message || 'Could not save snapshot.');
+      setError(err.message || 'Could not save snapshot');
     } finally {
       setSaving(false);
     }
@@ -120,7 +120,7 @@ export function ReportsPage() {
       await api.deleteSnapshot(id);
       await loadSnapshots();
     } catch (err) {
-      setError(err.message || 'Could not delete snapshot.');
+      setError(err.message || 'Could not delete snapshot');
     }
   };
 
@@ -129,25 +129,25 @@ export function ReportsPage() {
     setError('');
     try {
       await loadDemoData();
-      setSuccess("Loaded Priya's fictional demonstration snapshots and cases.");
+      setSuccess("Loaded Priya's fictional demo snapshots and cases.");
       await loadSnapshots();
     } catch (err) {
-      setError(err.message || 'Could not load demo profile.');
+      setError(err.message || 'Could not load demo profile');
     } finally {
       setDemoLoading(false);
     }
   };
 
-  if (loading) return <LoadingState label="Loading report snapshots..." />;
+  if (loading) return <LoadingState label="Loading report snapshots" />;
 
   return (
     <div className="stack-lg">
       <div className="page-header">
         <div>
-          <h1>Report Review & Snapshots</h1>
+          <h1>Report review</h1>
           <p className="page-subtitle">
             Enter a credit report snapshot manually from your bureau PDF. Never enter card numbers,
-            CVV, PIN, OTP, PAN, or Aadhaar.
+            CVV, PIN, OTP, PAN, or Aadhaar
           </p>
         </div>
         <div className="row">
@@ -157,16 +157,16 @@ export function ReportsPage() {
             onClick={handleLoadDemo}
             disabled={demoLoading}
           >
-            <Sparkles size={14} />
-            {demoLoading ? 'Loading...' : 'Load Priya Demo'}
+            <FileSpreadsheet size={16} strokeWidth={1.5} />
+            {demoLoading ? 'Loading demo' : 'Load Priya demo'}
           </button>
           <button
             type="button"
             className="btn btn-primary btn-sm"
             onClick={() => setShowForm((v) => !v)}
           >
-            <FilePlus2 size={14} />
-            {showForm ? 'Cancel entry' : 'Add report snapshot'}
+            <FilePlus2 size={16} strokeWidth={1.5} />
+            {showForm ? 'Cancel' : 'Add snapshot'}
           </button>
         </div>
       </div>
@@ -178,8 +178,8 @@ export function ReportsPage() {
         <form onSubmit={handleSubmit} className="card stack-lg">
           <div>
             <h2>New manual report snapshot</h2>
-            <p className="field-hint">
-              All data entered here is marked as manually supplied by you — not a live bureau feed.
+            <p className="field-hint" style={{ marginTop: 4 }}>
+              Stored as manually entered data, not a live bureau feed
             </p>
           </div>
 
@@ -202,7 +202,7 @@ export function ReportsPage() {
               <label htmlFor="snap-date">Report date</label>
               <input
                 id="snap-date"
-                className="input"
+                className="input mono"
                 type="date"
                 required
                 value={form.reportDate}
@@ -210,25 +210,25 @@ export function ReportsPage() {
               />
             </div>
             <div className="field">
-              <label htmlFor="snap-score">Credit score (optional, 300–900)</label>
+              <label htmlFor="snap-score">Score (optional, 300–900)</label>
               <input
                 id="snap-score"
-                className="input"
+                className="input mono"
                 type="number"
                 min={300}
                 max={900}
-                placeholder="Leave blank if unavailable"
+                placeholder="Optional"
                 value={form.score}
                 onChange={(e) => setForm({ ...form, score: e.target.value })}
               />
             </div>
             <div className="field">
-              <label htmlFor="snap-remarks">Remarks (optional)</label>
+              <label htmlFor="snap-remarks">Remarks</label>
               <input
                 id="snap-remarks"
                 className="input"
                 type="text"
-                placeholder="e.g. Monthly check before loan application"
+                placeholder="Monthly check before loan application"
                 value={form.remarks}
                 onChange={(e) => setForm({ ...form, remarks: e.target.value })}
               />
@@ -239,7 +239,10 @@ export function ReportsPage() {
 
           <div className="stack">
             <div className="row-between">
-              <h3>Accounts ({form.accounts.length})</h3>
+              <div className="row" style={{ gap: 8 }}>
+                <h3>Accounts</h3>
+                <span className="meta-text">{form.accounts.length}</span>
+              </div>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -247,7 +250,7 @@ export function ReportsPage() {
                   setForm({ ...form, accounts: [...form.accounts, { ...EMPTY_ACCOUNT }] })
                 }
               >
-                <Plus size={14} /> Add account
+                <Plus size={16} strokeWidth={1.5} /> Add account
               </button>
             </div>
 
@@ -258,7 +261,7 @@ export function ReportsPage() {
                 style={{ background: 'var(--bg-canvas)' }}
               >
                 <div className="row-between">
-                  <strong>Account #{idx + 1}</strong>
+                  <span style={{ fontWeight: 500 }}>Account #{idx + 1}</span>
                   {form.accounts.length > 1 && (
                     <button
                       type="button"
@@ -270,18 +273,18 @@ export function ReportsPage() {
                         })
                       }
                     >
-                      <Trash2 size={14} /> Remove
+                      <Trash2 size={16} strokeWidth={1.5} /> Remove
                     </button>
                   )}
                 </div>
 
                 <div className="form-grid">
                   <div className="field">
-                    <label>Lender name *</label>
+                    <label>Lender name</label>
                     <input
                       className="input"
                       required
-                      placeholder="e.g. HDFC Credit Card"
+                      placeholder="HDFC Credit Card"
                       value={acc.lenderName}
                       onChange={(e) => updateAccount(idx, 'lenderName', e.target.value)}
                     />
@@ -289,8 +292,8 @@ export function ReportsPage() {
                   <div className="field">
                     <label>Safe reference / nickname</label>
                     <input
-                      className="input"
-                      placeholder="e.g. CC-1 (NO full card number)"
+                      className="input mono"
+                      placeholder="CC-1 (no card number)"
                       value={acc.externalReference}
                       onChange={(e) => updateAccount(idx, 'externalReference', e.target.value)}
                     />
@@ -330,31 +333,31 @@ export function ReportsPage() {
                   <div className="field">
                     <label>Outstanding balance (₹)</label>
                     <input
-                      className="input"
+                      className="input mono"
                       type="number"
                       step="0.01"
                       min="0"
-                      placeholder="Leave blank if missing"
+                      placeholder="Optional"
                       value={acc.outstandingBalance}
                       onChange={(e) => updateAccount(idx, 'outstandingBalance', e.target.value)}
                     />
                   </div>
                   <div className="field">
-                    <label>Credit limit (₹, cards only)</label>
+                    <label>Credit limit (₹, cards)</label>
                     <input
-                      className="input"
+                      className="input mono"
                       type="number"
                       step="0.01"
                       min="0"
-                      placeholder="Leave blank if unknown"
+                      placeholder="Optional"
                       value={acc.creditLimit}
                       onChange={(e) => updateAccount(idx, 'creditLimit', e.target.value)}
                     />
                   </div>
                   <div className="field">
-                    <label>Overdue amount (₹, if any)</label>
+                    <label>Overdue amount (₹)</label>
                     <input
-                      className="input"
+                      className="input mono"
                       type="number"
                       step="0.01"
                       min="0"
@@ -363,22 +366,22 @@ export function ReportsPage() {
                     />
                   </div>
                   <div className="field">
-                    <label>Payment history string (optional)</label>
+                    <label>Payment history string</label>
                     <input
-                      className="input"
-                      placeholder="e.g. 000,030,000"
+                      className="input mono"
+                      placeholder="000,030,000"
                       value={acc.paymentHistory}
                       onChange={(e) => updateAccount(idx, 'paymentHistory', e.target.value)}
                     />
                   </div>
-                  <div className="field field-full row" style={{ gap: 20 }}>
+                  <div className="field field-full row" style={{ gap: 24 }}>
                     <label className="checkbox-row">
                       <input
                         type="checkbox"
                         checked={acc.userMarkedClosed}
                         onChange={(e) => updateAccount(idx, 'userMarkedClosed', e.target.checked)}
                       />
-                      <span>I already closed this account (check discrepancy)</span>
+                      <span>I already closed this account</span>
                     </label>
                     <label className="checkbox-row">
                       <input
@@ -398,7 +401,10 @@ export function ReportsPage() {
 
           <div className="stack">
             <div className="row-between">
-              <h3>Enquiries ({form.enquiries.length})</h3>
+              <div className="row" style={{ gap: 8 }}>
+                <h3>Enquiries</h3>
+                <span className="meta-text">{form.enquiries.length}</span>
+              </div>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
@@ -406,7 +412,7 @@ export function ReportsPage() {
                   setForm({ ...form, enquiries: [...form.enquiries, { ...EMPTY_ENQUIRY }] })
                 }
               >
-                <Plus size={14} /> Add enquiry
+                <Plus size={16} strokeWidth={1.5} /> Add enquiry
               </button>
             </div>
 
@@ -420,7 +426,7 @@ export function ReportsPage() {
                   <label>Lender name</label>
                   <input
                     className="input"
-                    placeholder="e.g. Kotak Mahindra Bank"
+                    placeholder="Kotak Mahindra Bank"
                     value={enq.lenderName}
                     onChange={(e) => updateEnquiry(idx, 'lenderName', e.target.value)}
                   />
@@ -428,7 +434,7 @@ export function ReportsPage() {
                 <div className="field">
                   <label>Enquiry date</label>
                   <input
-                    className="input"
+                    className="input mono"
                     type="date"
                     required
                     value={enq.enquiryDate}
@@ -458,7 +464,7 @@ export function ReportsPage() {
                       value={enq.recognitionStatus}
                       onChange={(e) => updateEnquiry(idx, 'recognitionStatus', e.target.value)}
                     >
-                      <option value="recognized">I recognize this</option>
+                      <option value="recognized">Recognized</option>
                       <option value="unrecognized">Unrecognized</option>
                       <option value="unsure">Unsure</option>
                     </select>
@@ -473,7 +479,7 @@ export function ReportsPage() {
                       }
                       aria-label="Remove enquiry"
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={16} strokeWidth={1.5} />
                     </button>
                   </div>
                 </div>
@@ -483,7 +489,7 @@ export function ReportsPage() {
 
           <div className="row">
             <button type="submit" className="btn btn-primary" disabled={saving}>
-              {saving ? 'Saving & diagnosing...' : 'Save snapshot & run diagnosis'}
+              {saving ? 'Saving' : 'Save snapshot'}
             </button>
             <button
               type="button"
@@ -504,7 +510,10 @@ export function ReportsPage() {
         />
       ) : (
         <div className="card stack">
-          <h2>Saved snapshots ({snapshots.length})</h2>
+          <div className="row-between">
+            <h2>Saved snapshots</h2>
+            <span className="meta-text">{snapshots.length} records</span>
+          </div>
           <div className="table-wrap">
             <table>
               <thead>
@@ -521,20 +530,22 @@ export function ReportsPage() {
               <tbody>
                 {snapshots.map((snap) => (
                   <tr key={snap.id}>
-                    <td style={{ fontWeight: 600 }}>{formatDate(snap.report_date)}</td>
+                    <td className="mono" style={{ fontWeight: 500 }}>
+                      {formatDate(snap.report_date)}
+                    </td>
                     <td>{snap.bureau}</td>
-                    <td className="tabular-nums">{snap.score ?? 'Not supplied'}</td>
-                    <td className="tabular-nums">{snap.account_count}</td>
-                    <td className="tabular-nums">{snap.enquiry_count}</td>
+                    <td className="mono">{snap.score ?? '—'}</td>
+                    <td className="mono">{snap.account_count}</td>
+                    <td className="mono">{snap.enquiry_count}</td>
                     <td>
-                      <Badge tone={snap.data_source === 'demo' ? 'warning' : 'info'}>
+                      <Badge tone={snap.data_source === 'demo' ? 'warning' : 'neutral'}>
                         {snap.data_source === 'demo' ? 'Fictional demo' : 'Manual'}
                       </Badge>
                     </td>
                     <td>
                       <div className="row">
                         <Link to={`/reports/${snap.id}`} className="btn btn-secondary btn-sm">
-                          <Eye size={13} /> View
+                          <Eye size={16} strokeWidth={1.5} /> View
                         </Link>
                         <button
                           type="button"
@@ -542,7 +553,7 @@ export function ReportsPage() {
                           onClick={() => handleDelete(snap.id)}
                           aria-label={`Delete snapshot ${snap.id}`}
                         >
-                          <Trash2 size={13} />
+                          <Trash2 size={16} strokeWidth={1.5} />
                         </button>
                       </div>
                     </td>

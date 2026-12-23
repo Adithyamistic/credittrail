@@ -35,7 +35,7 @@ export function SettingsPage() {
       await refreshUser();
       setMessage('Profile preferences saved.');
     } catch (err) {
-      setError(err.message || 'Could not update profile.');
+      setError(err.message || 'Could not update profile');
     } finally {
       setSaving(false);
     }
@@ -54,7 +54,7 @@ export function SettingsPage() {
       URL.revokeObjectURL(url);
       setMessage('Export downloaded as credittrail-export.json.');
     } catch (err) {
-      setError(err.message || 'Export failed.');
+      setError(err.message || 'Export failed');
     }
   };
 
@@ -68,7 +68,7 @@ export function SettingsPage() {
       await logout();
       navigate('/');
     } catch (err) {
-      setError(err.message || 'Could not delete account.');
+      setError(err.message || 'Could not delete account');
     }
   };
 
@@ -76,10 +76,10 @@ export function SettingsPage() {
     <div className="stack-lg">
       <div className="page-header">
         <div>
-          <h1>Privacy & Settings</h1>
+          <h1>Privacy & settings</h1>
           <p className="page-subtitle">
-            Manage your educational guideline settings, review data provenance, export your records,
-            or permanently delete your account.
+            Manage educational guideline settings, review data provenance, export records, or
+            permanently delete your account
           </p>
         </div>
       </div>
@@ -100,7 +100,7 @@ export function SettingsPage() {
             />
           </div>
           <div className="field">
-            <label htmlFor="prof-city">City / region (optional)</label>
+            <label htmlFor="prof-city">City / region</label>
             <input
               id="prof-city"
               className="input"
@@ -121,7 +121,7 @@ export function SettingsPage() {
             <label htmlFor="prof-thresh">Educational utilization guideline (%)</label>
             <input
               id="prof-thresh"
-              className="input"
+              className="input mono"
               type="number"
               min={5}
               max={90}
@@ -129,12 +129,12 @@ export function SettingsPage() {
               onChange={(e) => setForm({ ...form, utilizationThreshold: e.target.value })}
             />
             <span className="field-hint">
-              Configurable educational target — not an official universal bureau cutoff.
+              Configurable educational target — not an official universal bureau cutoff
             </span>
           </div>
           <div className="field field-full">
-            <button type="submit" className="btn btn-primary" disabled={saving}>
-              {saving ? 'Saving...' : 'Save preferences'}
+            <button type="submit" className="btn btn-primary" disabled={saving} style={{ alignSelf: 'flex-start' }}>
+              {saving ? 'Saving' : 'Save preferences'}
             </button>
           </div>
         </form>
@@ -143,25 +143,23 @@ export function SettingsPage() {
       <div className="card stack">
         <div className="row-between">
           <h2>Data provenance & privacy</h2>
-          <Badge tone={user?.is_demo_user ? 'warning' : 'info'}>
+          <Badge tone={user?.is_demo_user ? 'warning' : 'neutral'}>
             {user?.is_demo_user ? 'Contains fictional demo data' : 'User-entered account'}
           </Badge>
         </div>
         <p>
           CreditTrail stores only the data you enter (or fictional sample data if you load Priya
           Sharma&apos;s demo). It is <strong>not</strong> connected to CIBIL, Experian, Equifax,
-          CRIF High Mark, or any bank. It never asks for or stores card numbers, CVVs, PINs, OTPs,
-          bank passwords, PAN, or Aadhaar.
+          CRIF High Mark, or any bank, and never stores card numbers, CVVs, PINs, OTPs, bank
+          passwords, PAN, or Aadhaar.
         </p>
         <p className="field-hint">
-          Note: This is a local hiring-assignment MVP and does not claim production-grade
-          regulatory certification.
+          Local hiring-assignment MVP — does not claim production-grade regulatory certification
         </p>
 
         {consents?.length > 0 && (
-          <div className="field-hint">
-            Consent version {consents[0].consent_version} accepted on{' '}
-            {formatDate(consents[0].accepted_at)}.
+          <div className="meta-text">
+            Consent v{consents[0].consent_version} accepted {formatDate(consents[0].accepted_at)}
           </div>
         )}
 
@@ -169,10 +167,10 @@ export function SettingsPage() {
 
         <div className="row">
           <button type="button" className="btn btn-secondary" onClick={handleExport}>
-            <Download size={15} /> Export my data (JSON)
+            <Download size={16} strokeWidth={1.5} /> Export data (JSON)
           </button>
           <button type="button" className="btn btn-danger" onClick={handleDeleteAccount}>
-            <Trash2 size={15} /> Delete account permanently
+            <Trash2 size={16} strokeWidth={1.5} /> Delete account
           </button>
         </div>
       </div>
