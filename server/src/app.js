@@ -12,6 +12,11 @@ import apiRouter from './routes/index.js';
 export function createApp() {
   const app = express();
 
+  // Trust Render / reverse-proxy TLS headers so rate limiting and secure cookies work properly
+  if (env.isProd) {
+    app.set('trust proxy', 1);
+  }
+
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'same-origin' },
